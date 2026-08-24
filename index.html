@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduNode — Cloud-Connected Learning Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root {
+    --bg-deep: #0f1117;
+    --bg: #161821;
+    --bg-card: #1c1f2e;
+    --bg-elevated: #242839;
+    --fg: #e8eaf0;
+    --fg-muted: #7a7f96;
+    --fg-dim: #4a4e63;
+    --accent: #f0784a;
+    --accent-glow: rgba(240,120,74,0.25);
+    --accent-soft: rgba(240,120,74,0.1);
+    --success: #3dd68c;
+    --success-glow: rgba(61,214,140,0.2);
+    --warning: #f0c24a;
+    --danger: #f04a6e;
+    --info: #4a9ff0;
+    --border: #2a2e42;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-xs: 6px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.3);
+    --shadow-lg: 0 8px 48px rgba(0,0,0,0.4);
+    --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg-deep);
+    color: var(--fg);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background atmosphere */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -40%; left: -20%;
+    width: 80vw; height: 80vw;
+    background: radial-gradient(circle, rgba(240,120,74,0.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -30%; right: -10%;
+    width: 60vw; height: 60vw;
+    background: radial-gradient(circle, rgba(61,214,140,0.03) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--fg-dim); }
+
+  /* ===== LOGIN SCREEN ===== */
+  #login-screen {
+    position: fixed; inset:0; z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg-deep);
+    transition: opacity 0.5s, transform 0.5s;
+  }
+  #login-screen.hidden {
+    opacity: 0; transform: scale(1.05); pointer-events: none;
+  }
+  .login-container {
+    width: 100%; max-width: 420px; padding: 20px;
+  }
+  .login-brand {
+    text-align: center; margin-bottom: 40px;
+  }
+  .login-logo {
+    width: 72px; height: 72px; margin: 0 auto 16px;
+    background: linear-gradient(135deg, var(--accent), #f0a04a);
+    border-radius: 20px; display: flex; align-items: center; justify-content: center;
+    font-size: 32px; color: #fff;
+    box-shadow: 0 8px 32px var(--accent-glow);
+    animation: logoPulse 3s ease-in-out infinite;
+  }
+  @keyframes logoPulse {
+    0%,100% { box-shadow: 0 8px 32px var(--accent-glow); }
+    50% { box-shadow: 0 8px 48px rgba(240,120,74,0.4); }
+  }
+  .login-brand h1 {
+    font-size: 28px; font-weight: 700; letter-spacing: -0.5px;
+  }
+  .login-brand p { color: var(--fg-muted); font-size: 14px; margin-top: 4px; }
+
+  .login-form { display: flex; flex-direction: column; gap: 16px; }
+  .input-group { position: relative; }
+  .input-group label {
+    display: block; font-size: 12px; font-weight: 600;
+    color: var(--fg-muted); text-transform: uppercase;
+    letter-spacing: 0.8px; margin-bottom: 6px;
+  }
+  .input-group .input-wrapper {
+    position: relative; display: flex; align-items: center;
+  }
+  .input-group .input-wrapper i {
+    position: absolute; left: 14px; color: var(--fg-dim); font-size: 14px;
+    transition: color var(--transition);
+  }
+  .input-group input {
+    width: 100%; padding: 12px 14px 12px 42px;
+    background: var(--bg-card); border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--fg);
+    font-family: inherit; font-size: 15px;
+    transition: all var(--transition); outline: none;
+  }
+  .input-group input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+  .input-group input:focus + i,
+  .input-group input:focus ~ i { color: var(--accent) !important; }
+
+  .role-selector {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .role-btn {
+    padding: 14px; background: var(--bg-card); border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--fg-muted);
+    font-family: inherit; font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all var(--transition); text-align: center;
+  }
+  .role-btn i { display: block; font-size: 20px; margin-bottom: 6px; }
+  .role-btn:hover { border-color: var(--fg-dim); color: var(--fg); }
+  .role-btn.active {
+    border-color: var(--accent); color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .btn-primary {
+    padding: 14px 24px; background: linear-gradient(135deg, var(--accent), #e06030);
+    border: none; border-radius: var(--radius-sm); color: #fff;
+    font-family: inherit; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: all var(--transition);
+    position: relative; overflow: hidden;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 24px var(--accent-glow); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary.loading { pointer-events: none; }
+  .btn-primary .spinner {
+    display: none; width: 20px; height: 20px; border: 2.5px solid rgba(255,255,255,0.3);
+    border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite;
+  }
+  .btn-primary.loading .btn-text { display: none; }
+  .btn-primary.loading .spinner { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .login-footer {
+    text-align: center; margin-top: 24px;
+    font-size: 12px; color: var(--fg-dim);
+  }
+  .login-footer i { color: var(--success); margin-right: 4px; }
+
+  /* ===== APP SHELL ===== */
+  #app-shell {
+    display: none; min-height: 100vh; position: relative; z-index: 1;
+  }
+  #app-shell.active { display: flex; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px; min-height: 100vh; background: var(--bg);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    position: fixed; left:0; top:0; bottom:0; z-index: 100;
+    transition: transform var(--transition);
+  }
+  .sidebar-header {
+    padding: 20px; display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-logo {
+    width: 40px; height: 40px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--accent), #f0a04a);
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: #fff;
+  }
+  .sidebar-title h2 { font-size: 16px; font-weight: 700; }
+  .sidebar-title span { font-size: 11px; color: var(--fg-muted); }
+
+  .sidebar-nav { flex:1; padding: 16px 12px; overflow-y: auto; }
+  .nav-section { margin-bottom: 24px; }
+  .nav-section-title {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 1.2px; color: var(--fg-dim); padding: 0 12px; margin-bottom: 8px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: var(--radius-xs);
+    color: var(--fg-muted); font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all var(--transition);
+    border: none; background: none; width: 100%; text-align: left;
+    font-family: inherit;
+  }
+  .nav-item i { width: 20px; text-align: center; font-size: 15px; }
+  .nav-item:hover { background: var(--bg-elevated); color: var(--fg); }
+  .nav-item.active {
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .nav-badge {
+    margin-left: auto; background: var(--accent); color: #fff;
+    font-size: 10px; font-weight: 700; padding: 2px 7px;
+    border-radius: 10px; min-width: 20px; text-align: center;
+  }
+
+  .sidebar-footer {
+    padding: 16px; border-top: 1px solid var(--border);
+  }
+  .cloud-status {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px; background: var(--bg-card);
+    border-radius: var(--radius-xs); font-size: 12px;
+  }
+  .cloud-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--success); flex-shrink: 0;
+    animation: dotPulse 2s ease-in-out infinite;
+  }
+  .cloud-dot.syncing { background: var(--warning); animation: dotPulse 0.5s ease-in-out infinite; }
+  .cloud-dot.offline { background: var(--danger); animation: none; }
+  @keyframes dotPulse {
+    0%,100% { opacity: 1; } 50% { opacity: 0.4; }
+  }
+  .cloud-status-text { color: var(--fg-muted); }
+  .cloud-status-text strong { color: var(--fg); display: block; font-size: 13px; }
+
+  .user-card {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px; margin-top: 10px; border-radius: var(--radius-xs);
+    cursor: pointer; transition: background var(--transition);
+  }
+  .user-card:hover { background: var(--bg-card); }
+  .user-avatar {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--info), #4ad0f0);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; color: #fff;
+  }
+  .user-info { flex:1; }
+  .user-info h4 { font-size: 13px; font-weight: 600; }
+  .user-info span { font-size: 11px; color: var(--fg-muted); }
+
+  /* Main content */
+  .main-content {
+    flex:1; margin-left: 260px; min-height: 100vh;
+  }
+  .topbar {
+    position: sticky; top:0; z-index: 50;
+    padding: 16px 32px; display: flex; align-items: center; gap: 16px;
+    background: rgba(15,17,23,0.8); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-title h1 { font-size: 20px; font-weight: 700; }
+  .topbar-title p { font-size: 12px; color: var(--fg-muted); }
+  .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: var(--radius-xs);
+    background: var(--bg-card); border: 1px solid var(--border);
+    color: var(--fg-muted); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all var(--transition); font-size: 14px;
+    position: relative;
+  }
+  .icon-btn:hover { background: var(--bg-elevated); color: var(--fg); border-color: var(--fg-dim); }
+  .icon-btn .notif-dot {
+    position: absolute; top: 6px; right: 6px; width: 7px; height: 7px;
+    background: var(--accent); border-radius: 50%;
+  }
+
+  .page-content { padding: 32px; }
+
+  /* ===== PAGE: DASHBOARD ===== */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+    gap: 16px; margin-bottom: 32px;
+  }
+  .stat-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+    transition: all var(--transition); position: relative; overflow: hidden;
+  }
+  .stat-card::before {
+    content: ''; position: absolute; top:0; left:0; right:0; height: 3px;
+    background: var(--stat-color, var(--accent));
+    opacity: 0; transition: opacity var(--transition);
+  }
+  .stat-card:hover { border-color: var(--fg-dim); transform: translateY(-2px); }
+  .stat-card:hover::before { opacity: 1; }
+  .stat-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; margin-bottom: 14px;
+  }
+  .stat-value { font-size: 28px; font-weight: 700; line-height: 1; }
+  .stat-label { font-size: 13px; color: var(--fg-muted); margin-top: 4px; }
+  .stat-change {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12px; font-weight: 600; margin-top: 10px;
+    padding: 3px 8px; border-radius: 6px;
+  }
+  .stat-change.up { color: var(--success); background: var(--success-glow); }
+  .stat-change.down { color: var(--danger); background: rgba(240,74,110,0.15); }
+
+  /* Grid layouts */
+  .content-grid { display: grid; grid-template-columns: 1fr 360px; gap: 24px; }
+  .content-grid-full { display: grid; grid-template-columns: 1fr; gap: 24px; }
+
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+  }
+  .card-header {
+    padding: 18px 20px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-header h3 { font-size: 15px; font-weight: 600; }
+  .card-body { padding: 20px; }
+
+  /* Subject cards */
+  .subjects-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr));
+    gap: 14px;
+  }
+  .subject-card {
+    padding: 18px; border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border); background: var(--bg-elevated);
+    cursor: pointer; transition: all var(--transition);
+    position: relative; overflow: hidden;
+  }
+  .subject-card::after {
+    content: ''; position: absolute; bottom:0; left:0; right:0; height: 3px;
+    background: var(--subj-color); transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .subject-card:hover { border-color: var(--subj-color); transform: translateY(-2px); }
+  .subject-card:hover::after { transform: scaleX(1); }
+  .subject-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; margin-bottom: 12px;
+    background: var(--subj-bg); color: var(--subj-color);
+  }
+  .subject-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .subject-card p { font-size: 12px; color: var(--fg-muted); }
+  .subject-progress {
+    margin-top: 12px; height: 4px; background: var(--border);
+    border-radius: 2px; overflow: hidden;
+  }
+  .subject-progress-bar {
+    height: 100%; background: var(--subj-color);
+    border-radius: 2px; transition: width 1s ease;
+  }
+  .subject-meta {
+    display: flex; justify-content: space-between; margin-top: 8px;
+    font-size: 11px; color: var(--fg-dim);
+  }
+
+  /* Activity feed */
+  .activity-list { display: flex; flex-direction: column; gap: 2px; }
+  .activity-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    margin-top: 6px; flex-shrink: 0;
+  }
+  .activity-item h4 { font-size: 13px; font-weight: 500; }
+  .activity-item span { font-size: 11px; color: var(--fg-dim); display: block; margin-top: 2px; }
+
+  /* ===== PAGE: SUBJECT / LESSONS ===== */
+  .lesson-header {
+    display: flex; align-items: center; gap: 20px; margin-bottom: 28px;
+    padding: 24px; background: var(--bg-card); border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+  .lesson-header-icon {
+    width: 56px; height: 56px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+  }
+  .lesson-header h2 { font-size: 22px; font-weight: 700; }
+  .lesson-header p { color: var(--fg-muted); font-size: 13px; margin-top: 2px; }
+  .lesson-stats {
+    display: flex; gap: 24px; margin-left: auto;
+  }
+  .lesson-stat { text-align: center; }
+  .lesson-stat .val { font-size: 20px; font-weight: 700; }
+  .lesson-stat .lbl { font-size: 11px; color: var(--fg-muted); }
+
+  .lessons-list { display: flex; flex-direction: column; gap: 10px; }
+  .lesson-item {
+    display: flex; align-items: center; gap: 16px;
+    padding: 18px 20px; background: var(--bg-card);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    cursor: pointer; transition: all var(--transition);
+  }
+  .lesson-item:hover { border-color: var(--accent); background: var(--bg-elevated); }
+  .lesson-num {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--bg); border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: var(--fg-muted);
+    flex-shrink: 0;
+  }
+  .lesson-item.completed .lesson-num {
+    background: var(--success-glow); border-color: var(--success);
+    color: var(--success);
+  }
+  .lesson-item.locked { opacity: 0.5; pointer-events: none; }
+  .lesson-info { flex:1; }
+  .lesson-info h4 { font-size: 14px; font-weight: 600; }
+  .lesson-info p { font-size: 12px; color: var(--fg-muted); margin-top: 2px; }
+  .lesson-duration {
+    font-size: 12px; color: var(--fg-dim);
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  /* ===== PAGE: QUIZ ===== */
+  .quiz-container { max-width: 720px; margin: 0 auto; }
+  .quiz-progress-bar {
+    height: 6px; background: var(--border); border-radius: 3px;
+    margin-bottom: 32px; overflow: hidden;
+  }
+  .quiz-progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--accent), #f0a04a);
+    border-radius: 3px; transition: width 0.5s ease;
+  }
+  .quiz-question-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 32px; margin-bottom: 20px;
+  }
+  .quiz-q-num {
+    font-size: 12px; font-weight: 600; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px;
+  }
+  .quiz-q-text { font-size: 18px; font-weight: 600; line-height: 1.5; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-option {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 20px; background: var(--bg-elevated);
+    border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    cursor: pointer; transition: all var(--transition);
+    font-family: inherit; color: var(--fg); font-size: 14px; text-align: left; width: 100%;
+  }
+  .quiz-option:hover { border-color: var(--fg-dim); }
+  .quiz-option.selected { border-color: var(--accent); background: var(--accent-soft); }
+  .quiz-option.correct { border-color: var(--success); background: var(--success-glow); }
+  .quiz-option.wrong { border-color: var(--danger); background: rgba(240,74,110,0.1); }
+  .quiz-option .opt-letter {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--bg); border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px; flex-shrink: 0;
+    transition: all var(--transition);
+  }
+  .quiz-option.selected .opt-letter {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+  }
+  .quiz-option.correct .opt-letter {
+    background: var(--success); border-color: var(--success); color: #fff;
+  }
+  .quiz-option.wrong .opt-letter {
+    background: var(--danger); border-color: var(--danger); color: #fff;
+  }
+
+  .quiz-actions { display: flex; justify-content: space-between; align-items: center; }
+  .quiz-timer {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 14px; color: var(--fg-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .quiz-timer i { color: var(--warning); }
+
+  /* ===== PAGE: LEADERBOARD ===== */
+  .leaderboard-table { width: 100%; }
+  .lb-row {
+    display: flex; align-items: center; gap: 16px;
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    transition: background var(--transition);
+  }
+  .lb-row:hover { background: var(--bg-elevated); }
+  .lb-row.top { background: var(--accent-soft); }
+  .lb-rank {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px; flex-shrink: 0;
+  }
+  .lb-rank.gold { background: rgba(240,194,74,0.2); color: var(--warning); }
+  .lb-rank.silver { background: rgba(180,190,210,0.15); color: #b4bed2; }
+  .lb-rank.bronze { background: rgba(205,127,50,0.15); color: #cd7f32; }
+  .lb-rank.normal { background: var(--bg); color: var(--fg-dim); }
+  .lb-avatar {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px; color: #fff; flex-shrink: 0;
+  }
+  .lb-info { flex:1; }
+  .lb-info h4 { font-size: 14px; font-weight: 600; }
+  .lb-info span { font-size: 11px; color: var(--fg-muted); }
+  .lb-score { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 16px; }
+  .lb-xp { font-size: 11px; color: var(--success); font-weight: 600; }
+
+  /* ===== CLOUD CONSOLE ===== */
+  .cloud-console {
+    background: var(--bg-deep); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    max-height: 300px;
+  }
+  .console-header {
+    padding: 10px 16px; display: flex; align-items: center; gap: 8px;
+    background: var(--bg-card); border-bottom: 1px solid var(--border);
+  }
+  .console-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .console-header span { color: var(--fg-muted); font-size: 11px; }
+  .console-body {
+    padding: 12px 16px; overflow-y: auto; max-height: 250px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .console-line { display: flex; gap: 8px; line-height: 1.6; }
+  .console-line .time { color: var(--fg-dim); flex-shrink: 0; }
+  .console-line .method { font-weight: 600; flex-shrink: 0; width: 50px; }
+  .console-line .method.get { color: var(--success); }
+  .console-line .method.post { color: var(--accent); }
+  .console-line .method.put { color: var(--warning); }
+  .console-line .method.patch { color: var(--info); }
+  .console-line .endpoint { color: var(--fg-muted); }
+  .console-line .status { margin-left: auto; flex-shrink: 0; }
+  .console-line .status.ok { color: var(--success); }
+  .console-line .status.err { color: var(--danger); }
+
+  /* ===== PAGE: ANALYTICS ===== */
+  .chart-container {
+    position: relative; height: 220px; padding: 20px;
+  }
+  .chart-bars {
+    display: flex; align-items: flex-end; gap: 12px;
+    height: 100%; padding-top: 20px;
+  }
+  .chart-bar-group {
+    flex:1; display: flex; flex-direction: column;
+    align-items: center; height: 100%; justify-content: flex-end;
+  }
+  .chart-bar {
+    width: 100%; max-width: 48px; border-radius: 6px 6px 2px 2px;
+    background: linear-gradient(to top, var(--accent), #f0a04a);
+    transition: height 1s ease; position: relative; min-height: 4px;
+  }
+  .chart-bar-label {
+    font-size: 11px; color: var(--fg-dim); margin-top: 8px;
+    text-align: center;
+  }
+  .chart-bar-value {
+    font-size: 11px; font-weight: 600; color: var(--fg-muted);
+    margin-bottom: 4px; font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ===== TOAST ===== */
+  .toast-container {
+    position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .toast {
+    padding: 14px 20px; background: var(--bg-elevated);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; min-width: 280px;
+    box-shadow: var(--shadow-lg);
+    animation: toastIn 0.3s ease;
+  }
+  .toast.leaving { animation: toastOut 0.3s ease forwards; }
+  .toast i { font-size: 16px; }
+  .toast.success i { color: var(--success); }
+  .toast.error i { color: var(--danger); }
+  .toast.info i { color: var(--info); }
+  @keyframes toastIn { from { opacity:0; transform: translateX(40px); } to { opacity:1; transform: translateX(0); } }
+  @keyframes toastOut { to { opacity:0; transform: translateX(40px); } }
+
+  /* ===== QUIZ RESULT ===== */
+  .quiz-result {
+    text-align: center; padding: 48px 32px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .result-score-ring {
+    width: 140px; height: 140px; margin: 0 auto 24px;
+    position: relative;
+  }
+  .result-score-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .result-score-ring circle {
+    fill: none; stroke-width: 8; stroke-linecap: round;
+  }
+  .result-score-ring .ring-bg { stroke: var(--border); }
+  .result-score-ring .ring-fill {
+    stroke: var(--accent); transition: stroke-dashoffset 1.5s ease;
+  }
+  .result-score-value {
+    position: absolute; inset:0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .result-score-value .num { font-size: 36px; font-weight: 700; }
+  .result-score-value .lbl { font-size: 12px; color: var(--fg-muted); }
+  .result-grade { font-size: 48px; font-weight: 700; margin-bottom: 8px; }
+  .result-msg { font-size: 16px; color: var(--fg-muted); margin-bottom: 28px; }
+  .result-stats {
+    display: flex; justify-content: center; gap: 32px; margin-bottom: 28px;
+  }
+  .result-stat h4 { font-size: 22px; font-weight: 700; }
+  .result-stat span { font-size: 12px; color: var(--fg-muted); }
+  .result-actions { display: flex; justify-content: center; gap: 12px; }
+
+  .btn-secondary {
+    padding: 12px 24px; background: var(--bg-elevated);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    color: var(--fg); font-family: inherit; font-size: 14px;
+    font-weight: 600; cursor: pointer; transition: all var(--transition);
+  }
+  .btn-secondary:hover { border-color: var(--fg-dim); }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed; inset:0; z-index: 500;
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .modal-overlay.active { opacity:1; pointer-events: all; }
+  .modal {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); width: 90%; max-width: 520px;
+    max-height: 80vh; overflow-y: auto;
+    transform: scale(0.95); transition: transform 0.3s;
+  }
+  .modal-overlay.active .modal { transform: scale(1); }
+  .modal-head {
+    padding: 20px 24px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-head h3 { font-size: 16px; font-weight: 700; }
+  .modal-close {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--fg-muted); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all var(--transition);
+  }
+  .modal-close:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .modal-body { padding: 24px; }
+
+  /* ===== ANIMATIONS ===== */
+  .fade-in { animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+  .stagger-1 { animation-delay: 0.05s; }
+  .stagger-2 { animation-delay: 0.1s; }
+  .stagger-3 { animation-delay: 0.15s; }
+  .stagger-4 { animation-delay: 0.2s; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main-content { margin-left: 0; }
+    .content-grid { grid-template-columns: 1fr; }
+    .lesson-header { flex-direction: column; align-items: flex-start; }
+    .lesson-stats { margin-left: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="login-screen">
+  <div class="login-container">
+    <div class="login-brand">
+      <div class="login-logo"><i class="fas fa-project-diagram"></i></div>
+      <h1>EduNode</h1>
+      <p>Cloud-Connected Learning Platform</p>
+    </div>
+    <div class="login-form">
+      <div class="input-group">
+        <label>Student ID</label>
+        <div class="input-wrapper">
+          <input type="text" id="login-id" placeholder="e.g. STU-2024-0847" value="STU-2024-0847" autocomplete="off">
+          <i class="fas fa-id-badge"></i>
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Password</label>
+        <div class="input-wrapper">
+          <input type="password" id="login-pass" placeholder="Enter password" value="password123" autocomplete="off">
+          <i class="fas fa-lock"></i>
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Role</label>
+        <div class="role-selector">
+          <button class="role-btn active" data-role="student" onclick="selectRole(this)">
+            <i class="fas fa-user-graduate"></i> Student
+          </button>
+          <button class="role-btn" data-role="teacher" onclick="selectRole(this)">
+            <i class="fas fa-chalkboard-teacher"></i> Teacher
+          </button>
+        </div>
+      </div>
+      <button class="btn-primary" id="login-btn" onclick="handleLogin()">
+        <span class="btn-text">Connect to Cloud Server</span>
+        <div class="spinner"></div>
+      </button>
+    </div>
+    <div class="login-footer">
+      <i class="fas fa-shield-alt"></i> End-to-end encrypted connection to EduNode Cloud
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP SHELL ===== -->
+<div id="app-shell">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo"><i class="fas fa-project-diagram"></i></div>
+      <div class="sidebar-title">
+        <h2>EduNode</h2>
+        <span>v2.4.1 — Godot Frontend</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Main</div>
+        <button class="nav-item active" data-page="dashboard" onclick="navigateTo('dashboard')">
+          <i class="fas fa-th-large"></i> Dashboard
+        </button>
+        <button class="nav-item" data-page="subjects" onclick="navigateTo('subjects')">
+          <i class="fas fa-book-open"></i> My Subjects
+          <span class="nav-badge">6</span>
+        </button>
+        <button class="nav-item" data-page="quiz" onclick="navigateTo('quiz')">
+          <i class="fas fa-bolt"></i> Quick Quiz
+        </button>
+        <button class="nav-item" data-page="leaderboard" onclick="navigateTo('leaderboard')">
+          <i class="fas fa-trophy"></i> Leaderboard
+        </button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Insights</div>
+        <button class="nav-item" data-page="analytics" onclick="navigateTo('analytics')">
+          <i class="fas fa-chart-line"></i> Analytics
+        </button>
+        <button class="nav-item" data-page="cloud" onclick="navigateTo('cloud')">
+          <i class="fas fa-cloud"></i> Cloud Console
+          <span class="nav-badge" style="background:var(--success)">LIVE</span>
+        </button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">System</div>
+        <button class="nav-item" onclick="showSyncModal()">
+          <i class="fas fa-sync-alt"></i> Force Sync
+        </button>
+        <button class="nav-item" onclick="handleLogout()">
+          <i class="fas fa-sign-out-alt"></i> Disconnect
+        </button>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="cloud-status">
+        <div class="cloud-dot" id="cloud-dot"></div>
+        <div class="cloud-status-text">
+          <strong id="cloud-status-label">Connected</strong>
+          <span id="cloud-latency">Latency: 24ms</span>
+        </div>
+      </div>
+      <div class="user-card" id="user-card">
+        <div class="user-avatar" id="user-avatar">AK</div>
+        <div class="user-info">
+          <h4 id="user-name">Alex Kim</h4>
+          <span id="user-role">Student — Grade 10</span>
+        </div>
+        <i class="fas fa-ellipsis-v" style="color:var(--fg-dim)"></i>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+    <div class="topbar">
+      <button class="icon-btn" id="menu-toggle" onclick="toggleSidebar()" style="display:none">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="topbar-title">
+        <h1 id="page-title">Dashboard</h1>
+        <p id="page-subtitle">Welcome back, Alex. Here's your learning overview.</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="showToast('info','Notifications are synced from cloud')">
+          <i class="fas fa-bell"></i>
+          <div class="notif-dot"></div>
+        </button>
+        <button class="icon-btn" onclick="navigateTo('cloud')">
+          <i class="fas fa-terminal"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="page-content" id="page-content">
+      <!-- Pages injected here by JS -->
+    </div>
+  </main>
+</div>
+
+<!-- Sync Modal -->
+<div class="modal-overlay" id="sync-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3><i class="fas fa-sync-alt" style="margin-right:8px;color:var(--accent)"></i>Cloud Synchronization</h3>
+      <button class="modal-close" onclick="closeModal('sync-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="sync-modal-body">
+      <p style="color:var(--fg-muted);margin-bottom:16px">Syncing local data with EduNode Cloud...</p>
+      <div id="sync-log" style="font-family:'JetBrains Mono',monospace;font-size:12px;display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ==================== DATA LAYER (Simulated Cloud Database) ====================
+const CLOUD_DB = {
+  users: {
+    'STU-2024-0847': { name: 'Alex Kim', role: 'student', grade: '10', avatar: 'AK', color: 'linear-gradient(135deg,#4a9ff0,#4ad0f0)' },
+    'TCH-2024-0012': { name: 'Dr. Sarah Chen', role: 'teacher', grade: 'Faculty', avatar: 'SC', color: 'linear-gradient(135deg,#f0784a,#f0a04a)' }
+  },
+  subjects: [
+    { id:'math', name:'Mathematics', icon:'fa-square-root-variable', color:'#f0784a', bg:'rgba(240,120,74,0.12)', progress:72, lessons:12, completed:8, hours:18 },
+    { id:'physics', name:'Physics', icon:'fa-atom', color:'#4a9ff0', bg:'rgba(74,159,240,0.12)', progress:58, lessons:10, completed:5, hours:14 },
+    { id:'chemistry', name:'Chemistry', icon:'fa-flask', color:'#3dd68c', bg:'rgba(61,214,140,0.12)', progress:45, lessons:10, completed:4, hours:10 },
+    { id:'biology', name:'Biology', icon:'fa-dna', color:'#d64adb', bg:'rgba(214,74,219,0.12)', progress:83, lessons:8, completed:6, hours:12 },
+    { id:'history', name:'World History', icon:'fa-landmark', color:'#f0c24a', bg:'rgba(240,194,74,0.12)', progress:35, lessons:14, completed:4, hours:8 },
+    { id:'english', name:'English Literature', icon:'fa-feather-pointed', color:'#f04a6e', bg:'rgba(240,74,110,0.12)', progress:66, lessons:10, completed:6, hours:15 }
+  ],
+  lessons: {
+    math: [
+      { id:1, title:'Quadratic Equations', desc:'Solving ax² + bx + c = 0', duration:'25 min', completed:true },
+      { id:2, title:'Polynomial Functions', desc:'Graphing and analyzing polynomials', duration:'30 min', completed:true },
+      { id:3, title:'Trigonometric Ratios', desc:'Sin, Cos, Tan and their applications', duration:'35 min', completed:true },
+      { id:4, title:'Circle Theorems', desc:'Properties and theorems of circles', duration:'28 min', completed:true },
+      { id:5, title:'Probability Basics', desc:'Fundamental counting principles', duration:'22 min', completed:true },
+      { id:6, title:'Statistics & Distributions', desc:'Mean, median, mode and standard deviation', duration:'30 min', completed:true },
+      { id:7, title:'Sequences & Series', desc:'Arithmetic and geometric progressions', duration:'25 min', completed:true },
+      { id:8, title:'Logarithms', desc:'Properties and real-world applications', duration:'28 min', completed:true },
+      { id:9, title:'Coordinate Geometry', desc:'Lines, slopes, and distances', duration:'32 min', completed:false },
+      { id:10, title:'Calculus Introduction', desc:'Limits, derivatives, and integrals', duration:'40 min', completed:false },
+      { id:11, title:'Vectors in 2D', desc:'Magnitude, direction, and operations', duration:'30 min', completed:false },
+      { id:12, title:'Matrices & Determinants', desc:'Operations and solving systems', duration:'35 min', completed:false }
+    ],
+    physics: [
+      { id:1, title:'Kinematics', desc:'Motion in one and two dimensions', duration:'30 min', completed:true },
+      { id:2, title:"Newton's Laws", desc:'Force, mass, and acceleration', duration:'35 min', completed:true },
+      { id:3, title:'Work & Energy', desc:'Conservation of energy principles', duration:'28 min', completed:true },
+      { id:4, title:'Momentum & Collisions', desc:'Impulse and conservation laws', duration:'30 min', completed:true },
+      { id:5, title:'Gravitation', desc:"Newton's law of universal gravitation", duration:'25 min', completed:true },
+      { id:6, title:'Waves & Sound', desc:'Properties of mechanical waves', duration:'32 min', completed:false },
+      { id:7, title:'Optics', desc:'Reflection, refraction, and lenses', duration:'35 min', completed:false },
+      { id:8, title:'Electrostatics', desc:'Coulomb\'s law and electric fields', duration:'30 min', completed:false },
+      { id:9, title:'Current Electricity', desc:'Circuits, resistance, and Ohm\'s law', duration:'32 min', completed:false },
+      { id:10, title:'Magnetism', desc:'Magnetic fields and electromagnetic induction', duration:'30 min', completed:false }
+    ]
+  },
+  quizzes: {
+    math: [
+      { q:'What is the discriminant of the quadratic equation 2x² - 4x + 1 = 0?', opts:['D = 8','D = 12','D = -8','D = 4'], correct:0 },
+      { q:'If sin(θ) = 3/5, what is cos(θ)?', opts:['4/5','3/5','5/3','-4/5'], correct:0 },
+      { q:'What is the sum of an arithmetic series with first term 3, last term 27, and 9 terms?', opts:['135','150','120','144'], correct:0 },
+      { q:'What is log₂(32)?', opts:['5','4','6','3'], correct:0 },
+      { q:'The derivative of x³ + 2x is:', opts:['3x² + 2','3x²','x⁴/4 + x²','3x + 2'], correct:0 }
+    ],
+    physics: [
+      { q:'A car accelerates from 0 to 60 km/h in 5 seconds. What is the average acceleration?', opts:['3.33 m/s²','12 m/s²','60 m/s²','0.83 m/s²'], correct:0 },
+      { q:'What is the SI unit of force?', opts:['Newton','Joule','Watt','Pascal'], correct:0 },
+      { q:'A 2 kg object moves at 3 m/s. What is its kinetic energy?', opts:['9 J','6 J','3 J','12 J'], correct:0 },
+      { q:'What is the speed of light in vacuum (approx)?', opts:['3 × 10⁸ m/s','3 × 10⁶ m/s','3 × 10¹⁰ m/s','3 × 10⁴ m/s'], correct:0 },
+      { q:'Which law states that every action has an equal and opposite reaction?', opts:["Newton's Third Law","Newton's First Law","Newton's Second Law","Law of Conservation"], correct:0 }
+    ]
+  },
+  leaderboard: [
+    { name:'Priya Sharma', avatar:'PS', color:'linear-gradient(135deg,#f0784a,#f0a04a)', score:4850, xp:'+320 this week' },
+    { name:'Alex Kim', avatar:'AK', color:'linear-gradient(135deg,#4a9ff0,#4ad0f0)', score:4620, xp:'+280 this week' },
+    { name:'Marcus Johnson', avatar:'MJ', color:'linear-gradient(135deg,#3dd68c,#3df0b0)', score:4480, xp:'+250 this week' },
+    { name:'Yuki Tanaka', avatar:'YT', color:'linear-gradient(135deg,#d64adb,#f06adb)', score:4210, xp:'+190 this week' },
+    { name:'Emma Wilson', avatar:'EW', color:'linear-gradient(135deg,#f0c24a,#f0e04a)', score:4050, xp:'+210 this week' },
+    { name:'Ravi Patel', avatar:'RP', color:'linear-gradient(135deg,#f04a6e,#f07aa0)', score:3890, xp:'+170 this week' },
+    { name:'Sophie Müller', avatar:'SM', color:'linear-gradient(135deg,#4af0c2,#4af0f0)', score:3740, xp:'+150 this week' },
+    { name:'Chen Wei', avatar:'CW', color:'linear-gradient(135deg,#f0904a,#f0c04a)', score:3600, xp:'+130 this week' }
+  ],
+  weeklyActivity: [
+    { day:'Mon', value:65 }, { day:'Tue', value:80 }, { day:'Wed', value:45 },
+    { day:'Thu', value:90 }, { day:'Fri', value:70 }, { day:'Sat', value:30 }, { day:'Sun', value:55 }
+  ]
+};
+
+// ==================== STATE ====================
+let state = {
+  user: null,
+  role: 'student',
+  currentPage: 'dashboard',
+  selectedSubject: null,
+  quizState: null,
+  consoleLogs: [],
+  latency: 24,
+  connected: true
+};
+
+// ==================== SIMULATED CLOUD API ====================
+// This simulates what Godot's HTTPRequest node would do
+class CloudAPI {
+  static async request(method, endpoint, body = null) {
+    const latency = Math.floor(Math.random() * 40) + 15;
+    state.latency = latency;
+    updateCloudStatus();
+
+    // Log to console
+    const logEntry = {
+      time: new Date().toLocaleTimeString('en-US',{hour12:false}),
+      method: method.toUpperCase(),
+      endpoint,
+      status: null
+    };
+
+    addConsoleLog(logEntry);
+
+    // Simulate network delay
+    await new Promise(r => setTimeout(r, latency));
+
+    // Simulate occasional latency spikes
+    if (Math.random() < 0.05) {
+      logEntry.status = { code: 503, text: 'TIMEOUT' };
+      updateConsoleLog(logEntry);
+      throw new Error('Cloud server timeout — retrying...');
+    }
+
+    // Simulate success
+    logEntry.status = { code: 200, text: 'OK' };
+    updateConsoleLog(logEntry);
+
+    // Route to handler
+    const routes = {
+      'POST /auth/login': () => CLOUD_DB.users[body.id],
+      'GET /users/me': () => state.user,
+      'GET /subjects': () => CLOUD_DB.subjects,
+      'GET /subjects/:id/lessons': () => CLOUD_DB.lessons[body] || [],
+      'GET /subjects/:id/quiz': () => CLOUD_DB.quizzes[body] || [],
+      'POST /quiz/submit': () => ({ score: body.correct, total: body.total, grade: body.grade }),
+      'GET /leaderboard': () => CLOUD_DB.leaderboard,
+      'GET /analytics/activity': () => CLOUD_DB.weeklyActivity,
+      'PUT /progress/:id': () => ({ updated: true }),
+      'POST /sync': () => ({ synced: true, timestamp: Date.now() })
+    };
+
+    const handler = routes[`${method.toUpperCase()} ${endpoint}`];
+    return handler ? handler() : null;
+  }
+}
+
+// ==================== CONSOLE LOGGING ====================
+function addConsoleLog(entry) {
+  state.consoleLogs.push(entry);
+  if (state.consoleLogs.length > 50) state.consoleLogs.shift();
+}
+
+function updateConsoleLog(entry) {
+  // Update the latest log with status
+  const last = state.consoleLogs[state.consoleLogs.length - 1];
+  if (last) last.status = entry.status;
+  renderConsoleIfVisible();
+}
+
+function renderConsoleIfVisible() {
+  const body = document.querySelector('.console-body');
+  if (!body) return;
+  body.innerHTML = state.consoleLogs.map(l => `
+    <div class="console-line">
+      <span class="time">${l.time}</span>
+      <span class="method ${l.method.toLowerCase()}">${l.method}</span>
+      <span class="endpoint">${l.endpoint}</span>
+      ${l.status ? `<span class="status ${l.status.code === 200 ? 'ok' : 'err'}">${l.status.code} ${l.status.text}</span>` : '<span class="status" style="color:var(--warning)">...</span>'}
+    </div>
+  `).join('');
+  body.scrollTop = body.scrollHeight;
+}
+
+function updateCloudStatus() {
+  const dot = document.getElementById('cloud-dot');
+  const label = document.getElementById('cloud-status-label');
+  const lat = document.getElementById('cloud-latency');
+  if (!dot) return;
+  dot.className = 'cloud-dot' + (state.connected ? '' : ' offline');
+  label.textContent = state.connected ? 'Connected' : 'Offline';
+  lat.textContent = state.connected ? `Latency: ${state.latency}ms` : 'Reconnecting...';
+}
+
+// ==================== AUTH ====================
+function selectRole(btn) {
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  state.role = btn.dataset.role;
+}
+
+async function handleLogin() {
+  const btn = document.getElementById('login-btn');
+  const id = document.getElementById('login-id').value.trim();
+  const pass = document.getElementById('login-pass').value.trim();
+
+  if (!id || !pass) { showToast('error','Please enter your credentials'); return; }
+
+  btn.classList.add('loading');
+
+  try {
+    const user = await CloudAPI.request('POST', '/auth/login', { id });
+    if (!user) {
+      btn.classList.remove('loading');
+      showToast('error','Invalid Student ID. Try STU-2024-0847');
+      return;
+    }
+
+    state.user = { ...user, id };
+    await CloudAPI.request('GET', '/users/me');
+
+    btn.classList.remove('loading');
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('app-shell').classList.add('active');
+
+    // Set user info in sidebar
+    document.getElementById('user-avatar').textContent = user.avatar;
+    document.getElementById('user-avatar').style.background = user.color;
+    document.getElementById('user-name').textContent = user.name;
+    document.getElementById('user-role').textContent = `${user.role === 'teacher' ? 'Teacher' : 'Student'} — ${user.grade}`;
+
+    showToast('success', `Authenticated as ${user.name}. Cloud session active.`);
+    navigateTo('dashboard');
+
+    // Start background sync simulation
+    startBackgroundSync();
+  } catch(e) {
+    btn.classList.remove('loading');
+    showToast('error', e.message);
+  }
+}
+
+function handleLogout() {
+  document.getElementById('app-shell').classList.remove('active');
+  document.getElementById('login-screen').classList.remove('hidden');
+  state.user = null;
+  state.currentPage = 'dashboard';
+  state.consoleLogs = [];
+  showToast('info','Disconnected from EduNode Cloud');
+}
+
+// ==================== NAVIGATION ====================
+function navigateTo(page, data) {
+  state.currentPage = page;
+  if (data) state.selectedSubject = data;
+
+  // Update nav
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.toggle('active', n.dataset.page === page);
+  });
+
+  // Page titles
+  const titles = {
+    dashboard: ['Dashboard', `Welcome back, ${state.user?.name?.split(' ')[0] || 'Student'}. Here's your learning overview.`],
+    subjects: ['My Subjects', 'Browse and continue your enrolled subjects.'],
+    lessons: ['Lessons', `Lessons for ${data?.name || 'selected subject'}.`],
+    quiz: ['Quick Quiz', 'Test your knowledge with timed questions.'],
+    quizResult: ['Quiz Results', 'See how you performed.'],
+    leaderboard: ['Leaderboard', 'See where you rank among your peers.'],
+    analytics: ['Analytics', 'Track your learning patterns and progress.'],
+    cloud: ['Cloud Console', 'Real-time API activity between Godot frontend and cloud server.']
+  };
+  const [t, s] = titles[page] || ['Page', ''];
+  document.getElementById('page-title').textContent = t;
+  document.getElementById('page-subtitle').textContent = s;
+
+  // Render page
+  const renderers = {
+    dashboard: renderDashboard,
+    subjects: renderSubjects,
+    lessons: renderLessons,
+    quiz: renderQuiz,
+    quizResult: renderQuizResult,
+    leaderboard: renderLeaderboard,
+    analytics: renderAnalytics,
+    cloud: renderCloudConsole
+  };
+  const renderer = renderers[page];
+  if (renderer) renderer(data);
+
+  document.getElementById('page-content').scrollTop = 0;
+}
+
+// ==================== PAGE: DASHBOARD ====================
+async function renderDashboard() {
+  const content = document.getElementById('page-content');
+  content.innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card fade-in" style="--stat-color:var(--accent)">
+        <div class="stat-icon" style="background:var(--accent-soft);color:var(--accent)"><i class="fas fa-book-open"></i></div>
+        <div class="stat-value" id="stat-lessons">--</div>
+        <div class="stat-label">Lessons Completed</div>
+        <div class="stat-change up"><i class="fas fa-arrow-up"></i> +3 this week</div>
+      </div>
+      <div class="stat-card fade-in stagger-1" style="--stat-color:var(--success)">
+        <div class="stat-icon" style="background:var(--success-glow);color:var(--success)"><i class="fas fa-check-circle"></i></div>
+        <div class="stat-value" id="stat-accuracy">--</div>
+        <div class="stat-label">Quiz Accuracy</div>
+        <div class="stat-change up"><i class="fas fa-arrow-up"></i> +5% vs last month</div>
+      </div>
+      <div class="stat-card fade-in stagger-2" style="--stat-color:var(--info)">
+        <div class="stat-icon" style="background:rgba(74,159,240,0.12);color:var(--info)"><i class="fas fa-clock"></i></div>
+        <div class="stat-value" id="stat-hours">--</div>
+        <div class="stat-label">Hours Studied</div>
+        <div class="stat-change up"><i class="fas fa-arrow-up"></i> +4.5h this week</div>
+      </div>
+      <div class="stat-card fade-in stagger-3" style="--stat-color:var(--warning)">
+        <div class="stat-icon" style="background:rgba(240,194,74,0.12);color:var(--warning)"><i class="fas fa-fire"></i></div>
+        <div class="stat-value">12</div>
+        <div class="stat-label">Day Streak</div>
+        <div class="stat-change up"><i class="fas fa-arrow-up"></i> Personal best!</div>
+      </div>
+    </div>
+    <div class="content-grid">
+      <div class="card fade-in stagger-2">
+        <div class="card-header">
+          <h3>Enrolled Subjects</h3>
+          <button class="btn-secondary" style="padding:6px 14px;font-size:12px" onclick="navigateTo('subjects')">View All</button>
+        </div>
+        <div class="card-body">
+          <div class="subjects-grid" id="dash-subjects"></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="card fade-in stagger-3">
+          <div class="card-header"><h3>Recent Activity</h3></div>
+          <div class="card-body">
+            <div class="activity-list">
+              <div class="activity-item">
+                <div class="activity-dot" style="background:var(--success)"></div>
+                <div><h4>Completed "Logarithms" lesson</h4><span>Mathematics — 2 hours ago</span></div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background:var(--accent)"></div>
+                <div><h4>Scored 4/5 on Physics quiz</h4><span>Physics — 5 hours ago</span></div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background:var(--info)"></div>
+                <div><h4>Started "Gravitation" lesson</h4><span>Physics — Yesterday</span></div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background:var(--warning)"></div>
+                <div><h4>Earned "Streak Master" badge</h4><span>Achievement — Yesterday</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="cloud-console fade-in stagger-4">
+          <div class="console-header">
+            <div class="console-dot" style="background:var(--danger)"></div>
+            <div class="console-dot" style="background:var(--warning)"></div>
+            <div class="console-dot" style="background:var(--success)"></div>
+            <span>edunode-cloud-api — live</span>
+          </div>
+          <div class="console-body" id="dash-console"></div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Fetch data from "cloud"
+  const subjects = await CloudAPI.request('GET', '/subjects');
+  const grid = document.getElementById('dash-subjects');
+  grid.innerHTML = subjects.slice(0, 4).map(s => `
+    <div class="subject-card" style="--subj-color:${s.color};--subj-bg:${s.bg}" onclick="navigateTo('lessons',${JSON.stringify(s).replace(/"/g,'&quot;')})">
+      <div class="subject-icon"><i class="fas ${s.icon}"></i></div>
+      <h4>${s.name}</h4>
+      <p>${s.completed}/${s.lessons} lessons</p>
+      <div class="subject-progress"><div class="subject-progress-bar" style="width:${s.progress}%"></div></div>
+      <div class="subject-meta"><span>${s.progress}%</span><span>${s.hours}h</span></div>
+    </div>
+  `).join('');
+
+  // Animate stats
+  animateValue('stat-lessons', 0, 33, 1000);
+  animateValue('stat-accuracy', 0, 78, 1000, '%');
+  animateValue('stat-hours', 0, 77, 1000, 'h');
+
+  renderConsoleIfVisible();
+  // Also render in dashboard mini-console
+  const dashConsole = document.getElementById('dash-console');
+  if (dashConsole) {
+    dashConsole.innerHTML = state.consoleLogs.slice(-6).map(l => `
+      <div class="console-line">
+        <span class="time">${l.time}</span>
+        <span class="method ${l.method.toLowerCase()}">${l.method}</span>
+        <span class="endpoint">${l.endpoint}</span>
+        ${l.status ? `<span class="status ${l.status.code===200?'ok':'err'}">${l.status.code} ${l.status.text}</span>` : ''}
+      </div>
+    `).join('');
+    dashConsole.scrollTop = dashConsole.scrollHeight;
+  }
+}
+
+function animateValue(id, start, end, duration, suffix='') {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const range = end - start;
+  const startTime = performance.now();
+  function step(ts) {
+    const progress = Math.min((ts - startTime) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.floor(start + range * eased) + suffix;
+    if (progress < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// ==================== PAGE: SUBJECTS ====================
+async function renderSubjects() {
+  const content = document.getElementById('page-content');
+  content.innerHTML = `<div class="content-grid-full"><div class="subjects-grid" id="subjects-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))"></div></div>`;
+  const subjects = await CloudAPI.request('GET', '/subjects');
+  const grid = document.getElementById('subjects-grid');
+  grid.innerHTML = subjects.map((s, i) => `
+    <div class="subject-card fade-in stagger-${Math.min(i,4)}" style="--subj-color:${s.color};--subj-bg:${s.bg}" onclick="navigateTo('lessons',${JSON.stringify(s).replace(/"/g,'&quot;')})">
+      <div class="subject-icon"><i class="fas ${s.icon}"></i></div>
+      <h4>${s.name}</h4>
+      <p>${s.completed}/${s.lessons} lessons completed</p>
+      <div class="subject-progress"><div class="subject-progress-bar" style="width:0%" data-width="${s.progress}%"></div></div>
+      <div class="subject-meta"><span>${s.progress}% complete</span><span>${s.hours}h studied</span></div>
+    </div>
+  `).join('');
+  // Animate progress bars
+  setTimeout(() => {
+    grid.querySelectorAll('.subject-progress-bar').forEach(bar => {
+      bar.style.width = bar.dataset.width;
+    });
+  }, 100);
+  renderConsoleIfVisible();
+}
+
+// ==================== PAGE: LESSONS ====================
+async function renderLessons(subject) {
+  if (!subject) { navigateTo('subjects'); return; }
+  const content = document.getElementById('page-content');
+  content.innerHTML = `
+    <div class="lesson-header fade-in">
+      <div class="lesson-header-icon" style="background:${subject.bg};color:${subject.color}"><i class="fas ${subject.icon}"></i></div>
+      <div>
+        <h2>${subject.name}</h2>
+        <p>${subject.completed} of ${subject.lessons} lessons completed — ${subject.progress}% overall</p>
+      </div>
+      <div class="lesson-stats">
+        <div class="lesson-stat"><div class="val">${subject.lessons}</div><div class="lbl">Total Lessons</div></div>
+        <div class="lesson-stat"><div class="val">${subject.completed}</div><div class="lbl">Completed</div></div>
+        <div class="lesson-stat"><div class="val">${subject.hours}h</div><div class="lbl">Study Time</div></div>
+      </div>
+    </div>
+    <div class="lessons-list" id="lessons-list"></div>
+  `;
+
+  const lessons = await CloudAPI.request('GET', '/subjects/:id/lessons', subject.id);
+  const list = document.getElementById('lessons-list');
+  list.innerHTML = lessons.map((l, i) => {
+    const isLocked = !l.completed && i > subject.completed;
+    return `
+    <div class="lesson-item fade-in ${l.completed ? 'completed' : ''} ${isLocked ? 'locked' : ''}" 
+         ${!isLocked ? `onclick="startLesson('${subject.id}',${l.id})"` : ''}>
+      <div class="lesson-num">${l.completed ? '<i class="fas fa-check"></i>' : l.id}</div>
+      <div class="lesson-info">
+        <h4>${l.title}</h4>
+        <p>${l.desc}</p>
+      </div>
+      <div class="lesson-duration"><i class="far fa-clock"></i> ${l.duration}</div>
+      ${isLocked ? '<i class="fas fa-lock" style="color:var(--fg-dim)"></i>' : '<i class="fas fa-chevron-right" style="color:var(--fg-dim)"></i>'}
+    </div>`;
+  }).join('');
+  renderConsoleIfVisible();
+}
+
+async function startLesson(subjectId, lessonId) {
+  showToast('info', `Loading lesson content from cloud...`);
+  await CloudAPI.request('GET', `/content/${subjectId}/${lessonId}`);
+  showToast('success', `Lesson loaded. Study session started.`);
+}
+
+// ==================== PAGE: QUIZ ====================
+async function renderQuiz() {
+  const content = document.getElementById('page-content');
+  // Subject selection for quiz
+  const quizSubjects = CLOUD_DB.subjects.filter(s => CLOUD_DB.quizzes[s.id]);
+  content.innerHTML = `
+    <div class="quiz-container fade-in">
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-header"><h3>Select a Subject</h3></div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px">
+            ${quizSubjects.map(s => `
+              <button class="subject-card" style="--subj-color:${s.color};--subj-bg:${s.bg};text-align:center;width:100%" 
+                      onclick="startQuiz('${s.id}')">
+                <div class="subject-icon" style="margin:0 auto 10px"><i class="fas ${s.icon}"></i></div>
+                <h4>${s.name}</h4>
+                <p>${CLOUD_DB.quizzes[s.id].length} questions</p>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function startQuiz(subjectId) {
+  const questions = await CloudAPI.request('GET', '/subjects/:id/quiz', subjectId);
+  state.quizState = {
+    subjectId,
+    questions,
+    current: 0,
+    answers: [],
+    startTime: Date.now(),
+    timeLeft: questions.length * 30
+  };
+
+  renderQuizQuestion();
+  startQuizTimer();
+}
+
+function startQuizTimer() {
+  if (state.quizTimer) clearInterval(state.quizTimer);
+  state.quizTimer = setInterval(() => {
+    if (!state.quizState) { clearInterval(state.quizTimer); return; }
+    state.quizState.timeLeft--;
+    const timerEl = document.getElementById('quiz-timer');
+    if (timerEl) {
+      const m = Math.floor(state.quizState.timeLeft / 60);
+      const s = state.quizState.timeLeft % 60;
+      timerEl.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+      if (state.quizState.timeLeft <= 30) timerEl.style.color = 'var(--danger)';
+    }
+    if (state.quizState.timeLeft <= 0) {
+      clearInterval(state.quizTimer);
+      submitQuiz();
+    }
+  }, 1000);
+}
+
+function renderQuizQuestion() {
+  const qs = state.quizState;
+  const q = qs.questions[qs.current];
+  const content = document.getElementById('page-content');
+  const letters = ['A','B','C','D'];
+
+  content.innerHTML = `
+    <div class="quiz-container fade-in">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-size:13px;color:var(--fg-muted)">Question ${qs.current+1} of ${qs.questions.length}</span>
+        <div class="quiz-timer"><i class="fas fa-stopwatch"></i> <span id="quiz-timer">${Math.floor(qs.timeLeft/60)}:${(qs.timeLeft%60).toString().padStart(2,'0')}</span></div>
+      </div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" style="width:${((qs.current)/qs.questions.length)*100}%"></div></div>
+      <div class="quiz-question-card">
+        <div class="quiz-q-num">Question ${qs.current+1}</div>
+        <div class="quiz-q-text">${q.q}</div>
+      </div>
+      <div class="quiz-options" id="quiz-options">
+        ${q.opts.map((o,i) => `
+          <button class="quiz-option" onclick="selectAnswer(${i})">
+            <span class="opt-letter">${letters[i]}</span>
+            <span>${o}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="quiz-actions" style="margin-top:24px">
+        <button class="btn-secondary" onclick="navigateTo('quiz')"><i class="fas fa-times" style="margin-right:6px"></i>Quit</button>
+        <button class="btn-primary" id="quiz-next-btn" onclick="nextQuestion()" style="opacity:0.4;pointer-events:none">
+          <span class="btn-text">${qs.current < qs.questions.length - 1 ? 'Next Question' : 'Submit Quiz'}</span>
+        </button>
+      </div>
+    </div>
+  `;
+  if (qs.timeLeft <= 30) {
+    const t = document.getElementById('quiz-timer');
+    if (t) t.style.color = 'var(--danger)';
+  }
+}
+
+function selectAnswer(idx) {
+  const qs = state.quizState;
+  qs.answers[qs.current] = idx;
+
+  // Visual feedback
+  const opts = document.querySelectorAll('.quiz-option');
+  opts.forEach((o, i) => {
+    o.style.pointerEvents = 'none';
+    if (i === idx) o.classList.add('selected');
+    if (i === qs.questions[qs.current].correct) o.classList.add('correct');
+    if (i === idx && i !== qs.questions[qs.current].correct) o.classList.add('wrong');
+  });
+
+  // Enable next
+  const btn = document.getElementById('quiz-next-btn');
+  btn.style.opacity = '1';
+  btn.style.pointerEvents = 'all';
+}
+
+function nextQuestion() {
+  const qs = state.quizState;
+  if (qs.current < qs.questions.length - 1) {
+    qs.current++;
+    renderQuizQuestion();
+  } else {
+    submitQuiz();
+  }
+}
+
+async function submitQuiz() {
+  if (state.quizTimer) clearInterval(state.quizTimer);
+  const qs = state.quizState;
+  let correct = 0;
+  qs.questions.forEach((q, i) => { if (qs.answers[i] === q.correct) correct++; });
+
+  const pct = Math.round((correct / qs.questions.length) * 100);
+  let grade = 'F';
+  if (pct >= 90) grade = 'A+';
+  else if (pct >= 80) grade = 'A';
+  else if (pct >= 70) grade = 'B';
+  else if (pct >= 60) grade = 'C';
+  else if (pct >= 50) grade = 'D';
+
+  await CloudAPI.request('POST', '/quiz/submit', { correct, total: qs.questions.length, grade });
+
+  state.quizResult = { correct, total: qs.questions.length, grade, pct, time: Math.round((Date.now() - qs.startTime)/1000) };
+  navigateTo('quizResult');
+}
+
+function renderQuizResult() {
+  const r = state.quizResult;
+  if (!r) { navigateTo('quiz'); return; }
+  const circumference = 2 * Math.PI * 58;
+  const offset = circumference - (r.pct / 100) * circumference;
+  const gradeColors = { 'A+':'var(--success)', 'A':'var(--success)', 'B':'var(--info)', 'C':'var(--warning)', 'D':'var(--accent)', 'F':'var(--danger)' };
+
+  const content = document.getElementById('page-content');
+  content.innerHTML = `
+    <div class="quiz-container fade-in">
+      <div class="quiz-result">
+        <div class="result-score-ring">
+          <svg viewBox="0 0 128 128">
+            <circle class="ring-bg" cx="64" cy="64" r="58"/>
+            <circle class="ring-fill" cx="64" cy="64" r="58" 
+              style="stroke-dasharray:${circumference};stroke-dashoffset:${circumference};stroke:${gradeColors[r.grade]||'var(--accent)'}"
+              id="result-ring"/>
+          </svg>
+          <div class="result-score-value">
+            <div class="num">${r.pct}%</div>
+            <div class="lbl">Score</div>
+          </div>
+        </div>
+        <div class="result-grade" style="color:${gradeColors[r.grade]}">Grade: ${r.grade}</div>
+        <div class="result-msg">${r.pct >= 70 ? 'Great work! Keep up the momentum.' : r.pct >= 50 ? 'Not bad, but there\'s room to improve.' : 'Keep practicing — you\'ll get there!'}</div>
+        <div class="result-stats">
+          <div class="result-stat"><h4 style="color:var(--success)">${r.correct}</h4><span>Correct</span></div>
+          <div class="result-stat"><h4 style="color:var(--danger)">${r.total - r.correct}</h4><span>Incorrect</span></div>
+          <div class="result-stat"><h4>${r.time}s</h4><span>Time Taken</span></div>
+        </div>
+        <div class="result-actions">
+          <button class="btn-secondary" onclick="navigateTo('quiz')"><i class="fas fa-redo" style="margin-right:6px"></i>Try Again</button>
+          <button class="btn-primary" onclick="navigateTo('dashboard')"><span class="btn-text">Back to Dashboard</span></button>
+        </div>
+      </div>
+      <div class="cloud-console" style="margin-top:24px">
+        <div class="console-header">
+          <div class="console-dot" style="background:var(--danger)"></div>
+          <div class="console-dot" style="background:var(--warning)"></div>
+          <div class="console-dot" style="background:var(--success)"></div>
+          <span>Result synced to cloud</span>
+        </div>
+        <div class="console-body" id="result-console"></div>
+      </div>
+    </div>
+  `;
+
+  // Animate ring
+  setTimeout(() => {
+    document.getElementById('result-ring').style.strokeDashoffset = offset;
+  }, 200);
+
+  // Show console
+  const rc = document.getElementById('result-console');
+  rc.innerHTML = state.consoleLogs.slice(-5).map(l => `
+    <div class="console-line">
+      <span class="time">${l.time}</span>
+      <span class="method ${l.method.toLowerCase()}">${l.method}</span>
+      <span class="endpoint">${l.endpoint}</span>
+      ${l.status ? `<span class="status ${l.status.code===200?'ok':'err'}">${l.status.code} ${l.status.text}</span>` : ''}
+    </div>
+  `).join('');
+}
+
+// ==================== PAGE: LEADERBOARD ====================
+async function renderLeaderboard() {
+  const content = document.getElementById('page-content');
+  content.innerHTML = `
+    <div class="card fade-in">
+      <div class="card-header">
+        <h3>Class Ranking — Top Performers</h3>
+        <span style="font-size:12px;color:var(--fg-muted)">Updated 2 min ago via cloud sync</span>
+      </div>
+      <div class="leaderboard-table" id="lb-table"></div>
+    </div>
+  `;
+
+  const data = await CloudAPI.request('GET', '/leaderboard');
+  const table = document.getElementById('lb-table');
+  const rankClasses = ['gold','silver','bronze'];
+  table.innerHTML = data.map((s, i) => `
+    <div class="lb-row ${i < 3 ? 'top' : ''} ${s.name === 'Alex Kim' ? 'top' : ''}" style="animation-delay:${i*0.05}s">
+      <div class="lb-rank ${i < 3 ? rankClasses[i] : 'normal'}">${i+1}</div>
+      <div class="lb-avatar" style="background:${s.color}">${s.avatar}</div>
+      <div class="lb-info">
+        <h4>${s.name} ${s.name === 'Alex Kim' ? '<span style="font-size:11px;color:var(--accent);margin-left:6px">(You)</span>' : ''}</h4>
+        <span>${s.xp}</span>
+      </div>
+      <div class="lb-score">${s.score.toLocaleString()}</div>
+      <div class="lb-xp">${s.xp}</div>
+    </div>
+  `).join('');
+  renderConsoleIfVisible();
+}
+
+// ==================== PAGE: ANALYTICS ====================
+async function renderAnalytics() {
+  const content = document.getElementById('page-content');
+  content.innerHTML = `
+    <div class="content-grid">
+      <div class="card fade-in">
+        <div class="card-header">
+          <h3>Weekly Study Activity</h3>
+          <span style="font-size:12px;color:var(--fg-muted)">Minutes per day</span>
+        </div>
+        <div class="chart-container">
+          <div class="chart-bars" id="activity-chart"></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="card fade-in stagger-1">
+          <div class="card-header"><h3>Subject Distribution</h3></div>
+          <div class="card-body" id="subject-dist"></div>
+        </div>
+        <div class="card fade-in stagger-2">
+          <div class="card-header"><h3>Performance Trends</h3></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:16px">
+              ${['Quiz Scores','Assignment Grades','Participation','Homework Completion'].map((label,i) => {
+                const vals = [82,75,90,88];
+                const colors = ['var(--accent)','var(--info)','var(--success)','var(--warning)'];
+                return `
+                <div>
+                  <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                    <span style="font-size:13px">${label}</span>
+                    <span style="font-size:13px;font-weight:600;color:${colors[i]}">${vals[i]}%</span>
+                  </div>
+                  <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden">
+                    <div style="height:100%;width:0%;background:${colors[i]};border-radius:3px;transition:width 1s ease" data-width="${vals[i]}%"></div>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const activity = await CloudAPI.request('GET', '/analytics/activity');
+  const maxVal = Math.max(...activity.map(a => a.value));
+  const chart = document.getElementById('activity-chart');
+  chart.innerHTML = activity.map(a => `
+    <div class="chart-bar-group">
+      <div class="chart-bar-value">${a.value}m</div>
+      <div class="chart-bar" style="height:0%" data-height="${(a.value/maxVal)*100}%"></div>
+      <div class="chart-bar-label">${a.day}</div>
+    </div>
+  `).join('');
+
+  // Animate bars
+  setTimeout(() => {
+    chart.querySelectorAll('.chart-bar').forEach(b => { b.style.height = b.dataset.height; });
+    content.querySelectorAll('[data-width]').forEach(b => { b.style.width = b.dataset.width; });
+  }, 100);
+
+  // Subject distribution
+  const dist = document.getElementById('subject-dist');
+  const subjects = CLOUD_DB.subjects;
+  const totalHours = subjects.reduce((a,s) => a + s.hours, 0);
+  dist.innerHTML = subjects.map(s => `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <div style="width:8px;height:8px;border-radius:2px;background:${s.color};flex-shrink:0"></div>
+      <span style="flex:1;font-size:13px">${s.name}</span>
+      <span style="font-size:12px;color:var(--fg-muted);font-family:'JetBrains Mono',monospace">${Math.round(s.hours/totalHours*100)}%</span>
+    </div>
+  `).join('');
+
+  renderConsoleIfVisible();
+}
+
+// ==================== PAGE: CLOUD CONSOLE ====================
+function renderCloudConsole() {
+  const content = document.getElementById('page-content');
+  content.innerHTML = `
+    <div class="content-grid-full" style="gap:20px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px">
+        <div class="stat-card fade-in" style="--stat-color:var(--success)">
+          <div class="stat-icon" style="background:var(--success-glow);color:var(--success)"><i class="fas fa-server"></i></div>
+          <div class="stat-value" style="font-size:20px">Online</div>
+          <div class="stat-label">Server Status</div>
+        </div>
+        <div class="stat-card fade-in stagger-1" style="--stat-color:var(--info)">
+          <div class="stat-icon" style="background:rgba(74,159,240,0.12);color:var(--info)"><i class="fas fa-exchange-alt"></i></div>
+          <div class="stat-value" id="api-count" style="font-size:20px">${state.consoleLogs.length}</div>
+          <div class="stat-label">API Calls This Session</div>
+        </div>
+        <div class="stat-card fade-in stagger-2" style="--stat-color:var(--accent)">
+          <div class="stat-icon" style="background:var(--accent-soft);color:var(--accent)"><i class="fas fa-tachometer-alt"></i></div>
+          <div class="stat-value" id="latency-val" style="font-size:20px">${state.latency}ms</div>
+          <div class="stat-label">Current Latency</div>
+        </div>
+        <div class="stat-card fade-in stagger-3" style="--stat-color:var(--warning)">
+          <div class="stat-icon" style="background:rgba(240,194,74,0.12);color:var(--warning)"><i class="fas fa-database"></i></div>
+          <div class="stat-value" style="font-size:20px">2.4 MB</div>
+          <div class="stat-label">Data Synced</div>
+        </div>
+      </div>
+      <div class="card fade-in">
+        <div class="card-header">
+          <h3><i class="fas fa-terminal" style="margin-right:8px;color:var(--accent)"></i>Godot Frontend → Cloud API Log</h3>
+          <button class="btn-secondary" style="padding:6px 12px;font-size:11px" onclick="clearConsole()">Clear</button>
+        </div>
+        <div class="cloud-console" style="max-height:500px;border:none;border-radius:0">
+          <div class="console-header">
+            <div class="console-dot" style="background:var(--danger)"></div>
+            <div class="console-dot" style="background:var(--warning)"></div>
+            <div class="console-dot" style="background:var(--success)"></div>
+            <span>wss://edunode-cloud.example.com/api — WebSocket + REST</span>
+          </div>
+          <div class="console-body" id="full-console" style="max-height:440px"></div>
+        </div>
+      </div>
+      <div class="card fade-in">
+        <div class="card-header"><h3>Architecture Overview</h3></div>
+        <div class="card-body">
+          <div style="display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;padding:20px 0">
+            <div style="text-align:center">
+              <div style="width:80px;height:80px;border-radius:16px;background:var(--accent-soft);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 10px">
+                <i class="fas fa-gamepad" style="font-size:28px;color:var(--accent)"></i>
+              </div>
+              <div style="font-size:13px;font-weight:600">Godot 4.x</div>
+              <div style="font-size:11px;color:var(--fg-muted)">Frontend Client</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+              <i class="fas fa-arrow-right" style="color:var(--fg-dim);font-size:20px"></i>
+              <span style="font-size:10px;color:var(--fg-dim);font-family:'JetBrains Mono',monospace">HTTPS/WSS</span>
+            </div>
+            <div style="text-align:center">
+              <div style="width:80px;height:80px;border-radius:16px;background:rgba(74,159,240,0.1);border:2px solid var(--info);display:flex;align-items:center;justify-content:center;margin:0 auto 10px">
+                <i class="fas fa-cloud" style="font-size:28px;color:var(--info)"></i>
+              </div>
+              <div style="font-size:13px;font-weight:600">API Gateway</div>
+              <div style="font-size:11px;color:var(--fg-muted)">Load Balancer</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+              <i class="fas fa-arrow-right" style="color:var(--fg-dim);font-size:20px"></i>
+              <span style="font-size:10px;color:var(--fg-dim);font-family:'JetBrains Mono',monospace">gRPC</span>
+            </div>
+            <div style="text-align:center">
+              <div style="width:80px;height:80px;border-radius:16px;background:var(--success-glow);border:2px solid var(--success);display:flex;align-items:center;justify-content:center;margin:0 auto 10px">
+                <i class="fas fa-database" style="font-size:28px;color:var(--success)"></i>
+              </div>
+              <div style="font-size:13px;font-weight:600">PostgreSQL</div>
+              <div style="font-size:11px;color:var(--fg-muted)">Primary Database</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+              <i class="fas fa-arrows-alt-h" style="color:var(--fg-dim);font-size:16px"></i>
+              <span style="font-size:10px;color:var(--fg-dim);font-family:'JetBrains Mono',monospace">SYNC</span>
+            </div>
+            <div style="text-align:center">
+              <div style="width:80px;height:80px;border-radius:16px;background:rgba(240,194,74,0.1);border:2px solid var(--warning);display:flex;align-items:center;justify-content:center;margin:0 auto 10px">
+                <i class="fas fa-bolt" style="font-size:28px;color:var(--warning)"></i>
+              </div>
+              <div style="font-size:13px;font-weight:600">Redis</div>
+              <div style="font-size:11px;color:var(--fg-muted)">Cache Layer</div>
+            </div>
+          </div>
+          <div style="margin-top:12px;padding:14px;background:var(--bg);border-radius:var(--radius-xs);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--fg-muted);line-height:1.8">
+            <div><span style="color:var(--fg-dim)">#</span> Godot uses <span style="color:var(--accent)">HTTPRequest</span> node for REST calls</div>
+            <div><span style="color:var(--fg-dim)">#</span> Real-time sync via <span style="color:var(--info)">WebSocketClient</span> (godot-ws)</div>
+            <div><span style="color:var(--fg-dim)">#</span> Auth tokens stored in <span style="color:var(--success)">ConfigFile</span> (encrypted)</div>
+            <div><span style="color:var(--fg-dim)">#</span> Offline data cached in <span style="color:var(--warning)">JSON</span> with conflict resolution</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  renderConsoleIfVisible();
+  // Also render in full console
+  const fc = document.getElementById('full-console');
+  if (fc) {
+    fc.innerHTML = state.consoleLogs.map(l => `
+      <div class="console-line">
+        <span class="time">${l.time}</span>
+        <span class="method ${l.method.toLowerCase()}">${l.method}</span>
+        <span class="endpoint">${l.endpoint}</span>
+        ${l.status ? `<span class="status ${l.status.code===200?'ok':'err'}">${l.status.code} ${l.status.text}</span>` : '<span class="status" style="color:var(--warning)">...</span>'}
+      </div>
+    `).join('');
+    fc.scrollTop = fc.scrollHeight;
+  }
+}
+
+function clearConsole() {
+  state.consoleLogs = [];
+  renderConsoleIfVisible();
+  const fc = document.getElementById('full-console');
+  if (fc) fc.innerHTML = '<div style="color:var(--fg-dim);padding:20px;text-align:center">Console cleared. New requests will appear here.</div>';
+  showToast('info','Console cleared');
+}
+
+// ==================== BACKGROUND SYNC ====================
+function startBackgroundSync() {
+  // Simulate periodic background API calls
+  setInterval(async () => {
+    if (!state.user || !state.connected) return;
+    const endpoints = [
+      ['GET', '/sync/ping'],
+      ['GET', '/notifications'],
+      ['PATCH', '/presence/heartbeat']
+    ];
+    const [method, endpoint] = endpoints[Math.floor(Math.random() * endpoints.length)];
+    await CloudAPI.request(method, endpoint);
+  }, 8000);
+
+  // Simulate latency fluctuation
+  setInterval(() => {
+    state.latency = Math.floor(Math.random() * 35) + 12;
+    updateCloudStatus();
+    const lv = document.getElementById('latency-val');
+    if (lv) lv.textContent = state.latency + 'ms';
+    const ac = document.getElementById('api-count');
+    if (ac) ac.textContent = state.consoleLogs.length;
+  }, 3000);
+}
+
+// ==================== SYNC MODAL ====================
+async function showSyncModal() {
+  document.getElementById('sync-modal').classList.add('active');
+  const log = document.getElementById('sync-log');
+  log.innerHTML = '';
+
+  const steps = [
+    { msg: 'Connecting to EduNode Cloud...', delay: 400 },
+    { msg: 'Authenticating session token...', delay: 300 },
+    { msg: 'Fetching latest subject data...', delay: 500 },
+    { msg: 'Syncing progress records (33 lessons)...', delay: 600 },
+    { msg: 'Uploading local quiz results (2 pending)...', delay: 400 },
+    { msg: 'Verifying data integrity (checksum)...', delay: 300 },
+    { msg: 'Updating leaderboard cache...', delay: 400 },
+    { msg: 'Sync complete. All data up to date.', delay: 200, success: true }
+  ];
+
+  for (const step of steps) {
+    await new Promise(r => setTimeout(r, step.delay));
+    const div = document.createElement('div');
+    div.style.cssText = `display:flex;align-items:center;gap:8px;opacity:0;animation:fadeIn 0.3s ease forwards`;
+    div.innerHTML = `<i class="fas ${step.success ? 'fa-check-circle' : 'fa-spinner fa-spin'}" style="color:${step.success ? 'var(--success)' : 'var(--info)'};width:16px"></i><span style="color:${step.success ? 'var(--success)' : 'var(--fg-muted)'}">${step.msg}</span>`;
+    log.appendChild(div);
+    await CloudAPI.request('POST', '/sync');
+  }
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+
+// ==================== TOAST ====================
+function showToast(type, msg) {
+  const container = document.getElementById('toast-container');
+  const icons = { success:'fa-check-circle', error:'fa-exclamation-circle', info:'fa-info-circle' };
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<i class="fas ${icons[type]}"></i><span>${msg}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add('leaving');
+    setTimeout(() => toast.remove(), 300);
+  }, 3500);
+}
+
+// ==================== SIDEBAR TOGGLE ====================
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// Responsive check
+function checkResponsive() {
+  const toggle = document.getElementById('menu-toggle');
+  if (toggle) toggle.style.display = window.innerWidth <= 900 ? 'flex' : 'none';
+}
+window.addEventListener('resize', checkResponsive);
+checkResponsive();
+
+// Close sidebar on outside click (mobile)
+document.addEventListener('click', (e) => {
+  if (window.innerWidth <= 900) {
+    const sidebar = document.getElementById('sidebar');
+    const toggle = document.getElementById('menu-toggle');
+    if (sidebar.classList.contains('open') && !sidebar.contains(e.target) && !toggle.contains(e.target)) {
+      sidebar.classList.remove('open');
+    }
+  }
+});
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) overlay.classList.remove('active');
+  });
+});
+
+// Keyboard: Escape to close modals
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+  }
+});
+
+// Enter key on login
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !document.getElementById('login-screen').classList.contains('hidden')) {
+    handleLogin();
+  }
+});
+</script>
+</body>
+</html>
